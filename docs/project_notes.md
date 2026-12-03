@@ -17,23 +17,14 @@ it does, and it is what we show in class.
 **If you have just cloned this**, you need no credentials to build it, run it
 or run the tests. `npm install` then `npm run dev` serves the whole app on the
 bundled sample campus, and View demo opens it. The rankings go through the
-Python scorer, though, so the dashboard, the parking order and the events list
-say the scoring service is not answering until that is running too: "Running it
-locally" below starts both, and it is two commands, not one. The spots, clubs
-and profile screens do not use the scorer and work either way, and so does the
-campus map, which draws every lot from the campus data rather than from the
-ranking. None of the 194 tests need
-credentials either, though they do not all run off `npm install` alone: the 48
-date, clock, club, parking, profile and account message tests do, which is
-what plain `npm test` runs, the 108
-Python ones want a virtualenv,
-and the 38 security rules tests want `firebase-tools` and a JDK. Running it locally below
-has each. Only signing in and saving anything need your own
-Firebase project.
+Python scorer, so the dashboard, the parking order and the events list say the
+scoring service is not answering until that is running too. "Running it
+locally" below starts both. Spots, clubs and profile do not use the scorer and
+work either way, and so does the campus map, which draws its lots from the
+campus data rather than from the ranking. Only signing in and saving anything
+need your own Firebase project.
 
-**Three other documents are worth reading alongside this one.**
-[TEST_CASES.md](../TEST_CASES.md) lists every automated test by id, with what it
-sets up, what it expects and whether it passed on the day it was generated.
+**Two other documents are worth reading alongside this one.**
 [DECISIONS.md](../DECISIONS.md) is the dated decision log: what we chose, why, and
 which of those choices we later reversed and for what reason. It also has a
 file by file inventory of the codebase. [db/data_layer.md](../db/data_layer.md) covers the
@@ -53,8 +44,8 @@ Early UI prototype, from before the app was built: https://genre-fetch-60235643.
 **If you are grading this and want the short route:** `README.txt` in the root
 to open the app and use it, [Architecture](#architecture) for how this is put
 together,
-[Setting it up](#setting-it-up) for the local commands, [TEST_CASES.md](../TEST_CASES.md) for the 194 tests and what each one
-checks, and [What is real and what is ours](#what-is-real-and-what-is-ours) for
+[Setting it up](#setting-it-up) for the local commands and the test commands,
+and [What is real and what is ours](#what-is-real-and-what-is-ours) for
 which numbers came off a CSUF page and which are our own estimates.
 
 Contents:
@@ -315,72 +306,57 @@ on a Saturday.
 ### Parking occupancy
 
 Availability is a typical pattern by day and hour, never a live reading. CSUF
-publishes current counts for six facilities, the four structures plus S8 and S10
-as one combined row, and we read that board nine times across seven days. Both Sunday
-ones, the Friday one, both Tuesday ones, the Wednesday one and the 5 November
-Thursday one set the per lot numbers, first written down in `db/seed.sql` and now
-carried in `src/lib/campusRows.ts`. The curve reproduces every lot in every reading it is fitted to within 2.11
-points, mean 0.57. The two readings from 1 October are deliberately not among
-them: Eastside South was the fullest structure on campus at 13:11 that day,
-though Eastside North had passed it by 13:57, and it closed a month later, so a curve that still matched those and the November
-ones would be describing two campuses at once. They are named in the test file
-with that reason, and a test fails if every lot in one of them starts
-matching. One already does: Eastside North at 13:57 is 1.6 points off. What
-keeps the test honest is Nutwood, 42 points out.
+publishes current counts for six facilities, the four structures plus S8 and
+S10 as one combined row, and we read that board nine times across seven days.
+Seven of those nine set the per lot numbers, and the curve reproduces each of
+them to within about two points.
 
-Nothing is held out any more, and that is worth saying plainly rather than
-leaving the reader to work it out. The second Tuesday reading arrived after
-the evening curve was fitted and did test it, within 4.2 points, but the fit
-was then re-centred on both Tuesday readings, so both are inputs now and both
-sit a point or two off rather than exactly on. Every other reading the curve
-is measured against is an input to it as well. The two from 1 October are the
-only ones outside the fit, and they are excluded rather than held out: the
-test requires them to stay more than three points off, because a curve that
-matched them and the November ones would be describing two campuses at once.
-That is why the evening is the least supported part of the model.
+The two readings from 1 October are deliberately excluded rather than fitted.
+Eastside South was the fullest structure on campus that afternoon and it closed
+a month later, so a curve that still matched those and the November ones would
+be describing two campuses at once. They are named in the test file with that
+reason, and a test fails if the curve ever starts matching them.
 
-Nine readings on seven days, so it is worth being plain about what they do and
-do not support. The two evening ones are why weekday evenings have a shape of
-their own, and they are also the least supported part of the model: both were
-taken within the same hour on a single Tuesday, so 18:00 is measured and
-19:00 to 21:00 is an assumption. Eastside South is deliberately left out
-altogether, and not only in the evening. It started as an evening exclusion,
-because on that Tuesday it did not take or release a single car in half an
-hour while 190 left the rest of campus. It has since read exactly 1321 free
-in all five readings in `data/parking_samples.csv`, across four days and from
-11:59 to 21:40, including a midday when Nutwood, Eastside North and State
-College were all over 90 percent full. It is
-marked as not taking cars and is filtered out of parking recommendations at
-every hour rather than ranked on a stand-in. `DECISIONS.md` has the detail. The Friday one is why Friday has a shape of its own: the single
-weekday curve, fitted to the Thursday, said Eastside North was 99 percent full
-at midday on a Friday when the board said 18, and the order of the lots inverts
-between the two days. Friday now lands exactly, but on one reading at one hour,
-so its level at midday is measured and the rest of its day is not. They cover
-only the six counted facilities and only Sundays on the weekend side, so
-Saturday is an assumption. The six employee, resident and hourly lots are not on
-the board at all and their figures are guesses.
+Nine readings on seven days is not much, so it is worth being plain about what
+they do and do not support.
 
-The weekday and weekend shapes turned out to be genuinely different rather than
-one curve scaled down, and Monday to Thursday would not fit a shared shape at
-all: between 13:00 and 18:00 Nutwood falls 51 points, Eastside North 38 and
-State College 36, while S8 and S10 drops 4. Those four days now carry a measured level
-per lot at 11:00, 13:00 and 18:00 rather than one curve with a per lot offset.
-On the Friday reading Eastside North was the emptiest structure on campus at 18
-percent, which is the opposite of its weekday order and is why Friday is
-separate. On both Sunday readings every structure was within a point of 4
-percent or below, State College highest at 4.01, which is just over, except S8
-and S10, at 59 percent at midday and 46 at twenty to ten at night, which are
-next to the stadium and the gym.
+* **Weekday evenings** rest on two readings taken half an hour apart on one
+  Tuesday, so 18:00 is measured and the hours after it are an assumed decay.
+* **Monday to Thursday** carries a measured level per lot at 11:00, 13:00 and
+  18:00, with the hours between interpolated. The morning ramp and the late
+  evening are fractions of each lot's own level, not readings. Monday was not
+  sampled and inherits the other three.
+* **Friday** has a shape of its own, because the single weekday curve had
+  Eastside North nearly full at midday when the board said 18%, and the order
+  of the lots inverts between the two days. Friday rests on one reading at one
+  hour.
+* **The weekend** rests on two Sunday readings, nine hours and seven weeks
+  apart. Three of the four open structures came back within a point of the
+  model. S8 and S10 was eleven points out and now carries a measured level at
+  both hours with a straight line between them. Only Sundays were sampled, so
+  Saturday is an assumption.
+* **Eastside South** is marked as not taking cars and filtered out of parking
+  recommendations at every hour. It read exactly 1321 free in all five of our
+  readings across four days, including a midday when the other three
+  structures were over 90% full, and it did not take or release a single car
+  across the half hour when 190 left the rest of campus. `DECISIONS.md` has
+  the detail.
+* **The six employee, resident and hourly lots** are not on the board at all
+  and their figures are guesses.
+
+The weekday and weekend shapes are genuinely different rather than one curve
+scaled down, and Monday to Thursday would not fit a shared shape at all:
+between 13:00 and 18:00 the three structures nearest the academic buildings
+drain steeply while S8 and S10 barely moves, because it sits by the stadium and
+the gym and the residence halls keep roughly a thousand cars in it whatever the
+time.
 
 We are not reading the board live in this version. It is a web page rather than
 an API, so parsing it would break without warning if the page changed, and we
 would rather the app not depend on that during a demo. Anywhere occupancy
 appears in the interface it is described as typical or expected, never as
-current.
-
-The database is designed so a live source could replace these rows later
-without redesigning anything, and that is the obvious next step for this
-project.
+current. The database is designed so a live source could replace these rows
+later without redesigning anything, and that is the obvious next step.
 
 ---
 
@@ -408,13 +384,13 @@ flowchart TD
 ```
 
 GitHub renders that diagram when you open `docs/project_notes.md`.
-[docs/architecture.mmd](architecture.mmd)
-is the other view of the same system, drawn from the student's side rather than
-the software's: what they tell it, and what it hands back.
+[docs/architecture.mmd](architecture.mmd) is the other view of the same system,
+drawn from the student's side rather than the software's: what they tell it, and
+what it hands back.
 
-* The browser runs the interface. It keeps the session, so that a reload does
-  not sign you out, and two small things in session storage: an unsaved
-  profile form, and one word for the login card after a delete.
+* The browser runs the interface. It keeps the session, so a reload does not
+  sign you out, and two small things in session storage: an unsaved profile
+  form, and one word for the login card after a delete.
 * The database holds every row and decides who can read what.
 * The scoring service is a Python function that ranks candidates.
 * Vercel serves the site and runs the scoring function.
@@ -424,10 +400,7 @@ which. A student with an account gets their own rows out of Firestore. The
 demo, and anyone running this without a project of their own, gets the same
 rows from `src/lib/campusRows.ts`, which is what the seed script loads. The
 choice is made in `src/lib/campusData.ts`, so no screen has to work out where a
-row came from. Three of them do ask who is signed in. Two use it only to
-choose their wording:
-the profile screen says whether changes are saved to an account, and the top
-bar says which account you are in.
+row came from.
 
 A single recommendation travels like this:
 
@@ -441,10 +414,11 @@ Browser reads the session
   -> draws the cards
 ```
 
-The scoring service gets the rows it needs in the request rather than querying the database, so it does not need any credentials of its own.
+The scoring service gets the rows it needs in the request rather than querying
+the database, so it does not need any credentials of its own.
 
-Access control is Firestore security rules, in `db/firestore.rules`. They run
-on Google's side, which is what makes them the security model rather than a
+Access control is Firestore security rules, in `db/firestore.rules`. They run on
+Google's side, which is what makes them the security model rather than a
 suggestion: the Firebase config ships inside the JavaScript bundle, so anyone
 can read it out and talk to the database directly, and nothing in the React
 code would stop them.
@@ -456,17 +430,15 @@ and never listing the collection, so asking for everybody's profiles is
 refused. A class schedule is a subcollection underneath the profile, so owning
 it is the path rather than a field somebody could set. Firestore denies
 anything the rules do not explicitly allow, so a collection nobody mentions is
-closed.
+closed. The rules also carry the validation that used to be check constraints:
+a permit has to be one of the four, a noise preference between one and five,
+and a class has to end after it starts.
 
 Being plain about the limits: signed in means anybody who made an account,
 because nothing here checks the email is a CSUF one. That stops a passer-by
-scraping the campus data, not somebody determined. The rules also name the
-sign in provider, so that switching anonymous sign in on in the console cannot
-quietly turn "signed in" into "anybody".
-
-The rules also carry the validation that used to be check constraints: a permit
-has to be one of the four, a noise preference has to be between one and five,
-and a class has to end after it starts.
+scraping the campus data, not somebody determined. The rules also name the sign
+in provider, so switching anonymous sign in on in the console cannot quietly
+turn "signed in" into "anybody".
 
 ---
 
@@ -481,56 +453,37 @@ is enforcing, and they come off the project.
 Completed:
 
 * Project concept, initial presentation and UI prototype
-* Database schema, security policies and seed data
-* The ranking engine, in Python, with 90 tests, and the endpoint it is
-  served behind, with 18 more that go through the app itself
-* The club ranking, pulled out of the screen into `src/lib/clubRanking.ts`,
-  with 8 tests
-* The access rules, with 38 tests against Firebase's emulator
-* The event dates and the clock formatting, with 19 tests that need neither Java nor a project
-* The parking occupancy curve, with 7 tests, three of them read straight from
-  the board readings in `data/parking_samples.csv`
-* The profile screen's own rules, pulled out of the screen into
-  `src/lib/profileEdits.ts`, with 7 tests, two of which read
-  `db/firestore.rules` so the client and the database cannot drift apart
-* Whether what the sign in code says reaches the screen, with 7 tests that
-  read `session.ts`, `firestoreData.ts` and `campusData.ts`, and fail if a
-  sentence is written
-  but swallowed
+* Database schema, security rules and seed data
+* The ranking engine in Python, with the endpoint it is served behind
+* The club ranking and the profile screen's own rules, both pulled out of
+  their screens so they can be tested
 * Dashboard, parking, spots, clubs, events and profile screens
-* Sign up, log in, Google sign in and sign out, all working against the live
-  project
-* A password reset link from the login card, which says the same thing whether
-  or not the address has an account
+* Sign up, log in, Google sign in and log out, against the live project
+* A password reset link that says the same thing whether or not the address
+  has an account
 * Deleting an account from the profile screen: the schedule, then the profile,
   then the login, after proving who you are again
 * A demo entry that needs no account, for showing the app without one
-* The reads and writes a signed in student needs, and the security rules that
-  decide what they are allowed to touch, published and running on the live
-  project
-* A seed script that loads the campus, reading the same rows the demo shows
-* Profile editing: name, major, permit, noise preference, interests, goals and
-  the weekly schedule
-* Campus data read from CSUF's own pages: buildings, lots, clubs, library and dining
-* The campus map, on the parking screen
-* Access rules written for every collection, with the validation that used to
-  be database constraints
+* A seed script that loads the campus from the same rows the demo shows
+* Campus data read from CSUF's own pages: buildings, lots, clubs, library and
+  dining
+* The campus map on the parking screen
+* 194 automated tests across nine suites
 * Deployed to Vercel, which rebuilds on every push to main
 * App Check, enforcing on Cloud Firestore, so the database refuses a request
   that did not come from this app
 
-It ran in monitoring mode first, so we could watch verified requests arriving
-before anything started being refused: turning it on cold would have taken the
-live site down rather than protected it. The App Check page showed 65 of 65
-requests verified for Cloud Firestore, and enforcement went on after that. Both
-the live site and a local dev server still work with it on, which is the pair
-worth checking, because the local one uses a different reCAPTCHA key.
+App Check ran in monitoring mode first, so we could watch verified requests
+arriving before anything started being refused; turning it on cold would have
+taken the live site down rather than protected it. Both the live site and a
+local dev server still work with it on, which is the pair worth checking,
+because the local one uses a different reCAPTCHA key.
 
-What App Check does and does not do is worth being exact about, since it is the
-last thing on this list. It proves a request came from this app. It does not
-count requests, so a signed in student can still spend the day's free read
-allowance from their own browser console, and nothing on the free tier can stop
-that. It is a limit we live with, not one this closes.
+What it does and does not do is worth being exact about. It proves a request
+came from this app. It does not count requests, so a signed in student can
+still spend the day's free read allowance from their own browser console, and
+nothing on the free tier can stop that. It is a limit we live with, not one
+this closes.
 
 Anyone cloning this repository needs their own Firebase project, and "Setting
 it up" below is the whole procedure. Until the config is in place the app runs
@@ -549,11 +502,9 @@ app rather than a blank screen.
 npm install
 npm run dev
 
-# the scoring service, in a second terminal. Needs Python 3.10 or newer: four
-# of the six versions pinned in api/requirements.txt ask for it, fastapi,
-# starlette, uvicorn and pytest, and macOS still ships python3 as 3.9, so
-# check `python3 -V` first and name the version in the command if it is older,
-# as in python3.12 -m venv
+# the scoring service, in a second terminal. Needs Python 3.10 or newer, and
+# macOS still ships python3 as 3.9, so check `python3 -V` first and name the
+# version in the command if it is older, as in python3.12 -m venv
 python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt
 .venv/bin/python -m uvicorn api.recommend:app --port 8000
 ```
@@ -566,37 +517,42 @@ npm run typecheck   # tsc over the whole front end, strict, no unused locals
 npm run build       # typecheck plus the production bundle
 ```
 
-[TEST_CASES.md](../TEST_CASES.md) lists all 194 of them by id, with the numbered
-requirement each one traces to where it traces to one, the fixture it sets up,
-the assertions it makes and whether it passed. Sixteen trace to no requirement
-and print `--`; that file names all sixteen and says why. It opens with the sixteen requirements, eight functional
-and eight not, and a matrix tracing each to the cases that check it.
+There are 194 automated tests across nine suites. The test procedure document
+handed in with the project covers the same ground by hand, as steps somebody
+can follow against the running app.
 
-It is generated by `python3 tools/gen_test_cases.py`, which runs every suite to
-fill in the pass column and writes the plain text copies at the same time, so
-the two cannot drift apart. It refuses to write anything if a suite will not
-run, if a test runs that it could not find in the source, if one test name is
-defined twice, or if a requirement ends up with no case behind it. Those
-refusals are the point: the document is only worth reading if it cannot
-claim a pass that did not happen.
+Forty eight of them need nothing but `npm install`, and that is what plain
+`npm test` runs: the event dates, the clock formatting, the club ranking, the
+parking curve, the profile screen's own rules and the sign in messages. It runs
+all six files in a single pass rather than one command after another, so a
+failure in the first does not hide the rest. Each also has its own command
+(`npm run test:dates`, `test:clubs`, `test:parking`, `test:profile`,
+`test:auth`) if you want one on its own.
 
-There are seven commands, covering the nine suites TEST_CASES.md lists, plus a
-plain `npm test` for the 48 cases that need nothing but `npm install`, which is
-five of those commands between them. That one runs all six of their files in a
-single pass rather than one command after another, so a failure in the first
-does not hide the other thirty eight. The
-ranking engine and the endpoint in front of
-it, which is the part with the logic worth testing:
+A few are worth knowing about. The club ranking tests pin the case that forced
+the current design: one rare shared interest has to outrank several common
+ones, because counting shared tags put a choral society above the software
+engineering clubs. Three of the parking tests read the board readings straight
+out of `data/parking_samples.csv`, so adding a reading there tests the model
+without touching the test. Two of the profile tests read `db/firestore.rules`
+and compare the ceilings the screen enforces against the ones the database
+enforces, so the two drift apart in a test run rather than in front of a
+student who types a thirteenth interest. The event date tests read the same
+event at five fixed points, two of them in the past and two either side of the
+November clock change, which is the whole idea: an event is stored as an offset
+so no date in the test can go stale.
+
+The ranking engine and the endpoint in front of it are the part with the most
+logic worth testing:
 
 ```bash
 .venv/bin/python -m pytest tests/
 ```
 
-That covers the scoring itself and the request handling around it. The second
-half matters more than it sounds: a bad number used to come back as a 500 with
-an empty body rather than a reason, and the test that was supposed to catch
+The endpoint half matters more than it sounds: a bad number used to come back
+as a 500 with an empty body rather than a reason, and the test meant to catch
 that called the error handler directly, so it could not tell whether the
-handler was wired to the app at all. Those tests now go through the app.
+handler was wired to the app at all. Those tests go through the app now.
 
 And the access rules, which are the part worth being certain about. These run
 against Firebase's emulator rather than a real project, so they need Java:
@@ -608,103 +564,27 @@ export PATH=/opt/homebrew/opt/openjdk/bin:$PATH
 npm run test:rules
 ```
 
-The cask version of the JDK wants an administrator password; the formula above
-does not, and the emulator only needs it on the PATH.
+The formula above does not want an administrator password, unlike the cask
+version, and the emulator only needs the JDK on the PATH.
 
-If that run stops with `Could not start Firestore Emulator, port taken`,
-something else on the machine already has port 8080, which is usually an
-emulator left behind by an earlier run. Freeing it is the simplest fix. To move
-off 8080 instead, two things have to move together, because two different
-programs read the port: `firebase.json` is where the emulator is started, and
-`FIRESTORE_EMULATOR_PORT` is where the tests look for it.
-
-```bash
-# both, to the same free port
-FIRESTORE_EMULATOR_PORT=8099 npm run test:rules   # after editing firebase.json
-```
-
-Changing only `firebase.json` is worse than leaving it alone: the emulator
-moves, the tests stay pointed at 8080, and they can pass against whatever is
-already sitting there.
-
-A green run of this suite still prints a long stream of red `PERMISSION_DENIED`
-blocks. Those are the refusals the tests are asserting, not failures. Read the
-`pass`/`fail` counts at the end.
+Two things go wrong often enough to write down. A green run still prints a long
+stream of red `PERMISSION_DENIED` blocks: those are the refusals the tests are
+asserting, not failures, so read the pass and fail counts at the end. And if the
+run stops with `Could not start Firestore Emulator, port taken`, something
+already has port 8080, usually an emulator left behind by an earlier run.
+Freeing it is the simplest fix. To move off 8080 instead, two things have to
+move together, because two different programs read the port: `firebase.json`
+starts the emulator, and `FIRESTORE_EMULATOR_PORT` is where the tests look for
+it. Changing only `firebase.json` is worse than leaving it alone, because the
+emulator moves, the tests stay pointed at 8080, and they can pass against
+whatever is already sitting there.
 
 They check what the rules actually do rather than whether they are present: a
 logged out visitor sees nothing, an anonymous sign in counts as nobody, one
 student cannot read or write another's profile or schedule, the campus is read
-only from a browser, a profile can only be created with a name and nothing
-else on it, and a class with a
-malformed time or a field nobody asked for is refused.
-
-The event dates have a suite of their own, and it needs no Java and no
-project, just Node 22.18 or newer:
-
-```bash
-npm run test:dates
-```
-
-They read the dates at five fixed points, two of them now in the past, which
-is the whole idea: an event is stored as an offset so that no date in the test
-can go stale. They include either side of the
-November clock change, and check that every event is still upcoming, still
-lands at the campus time its row asks for, and still runs for as long as it
-says. `src/lib/eventDates.ts` explains what went wrong to make them worth
-writing.
-
-The club ranking has one too, on the same footing:
-
-```bash
-npm run test:clubs
-```
-
-The order the club list comes out in is the only real algorithm on that screen,
-and it used to live inside the component where nothing could reach it. It is in
-`src/lib/clubRanking.ts` now. The tests pin the case that forced the current
-design: one rare shared interest has to outrank several common ones, because
-counting shared tags put a choral society above the software engineering clubs
-for a student whose interests included music and career development alongside
-them.
-
-The parking occupancy curve has the fifth set:
-
-```bash
-npm run test:parking
-```
-
-Three of them read the board readings straight out of
-`data/parking_samples.csv` and check the curve against them, so adding a
-reading to that file is enough to test the model against it. The other four
-pin the shape of the seed itself and do carry numbers written into the test.
-They also pin what the seed deliberately has no answer for: Eastside South
-carries no figure at any hour, because the readings caught it not taking cars
-at all, so it is left out of the grid rather than ranked on a stand-in.
-
-The profile screen's own rules are the sixth:
-
-```bash
-npm run test:profile
-```
-
-Two of those read `db/firestore.rules` and compare the ceilings the screen
-enforces against the ones the database enforces, so the two drift apart in a
-test run rather than in front of a student who types a thirteenth interest and
-gets a security rules error.
-
-What the sign in code says is the seventh:
-
-```bash
-npm run test:auth
-```
-
-Those read `src/lib/session.ts`, `src/lib/firestoreData.ts` and
-`src/lib/campusData.ts`, and check that
-every sentence the auth code can produce either reaches the screen or is
-listed as belonging to the login card. The sentence for picking the wrong
-Google account while deleting an account was written, was reachable, and was
-being replaced by a generic line, which is the bug these exist to stop coming
-back.
+only from a browser, a profile can only be created with a name and nothing else
+on it, and a class with a malformed time or a field nobody asked for is
+refused.
 
 That is enough to use every screen on the sample campus. The rest connects it
 to a database.
