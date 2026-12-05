@@ -1118,6 +1118,28 @@ and found nothing saved.
 
 ---
 
+**2026-12-04: Published the rules, after checking what was actually live**
+
+Committing `db/firestore.rules` does not put it on the project. `firebase deploy
+--only firestore:rules` does, and those are two separate steps that are easy to
+treat as one.
+
+At the end of the semester I opened the console and compared the live rules
+against the file in the repository instead of assuming they matched. They did
+not. What was published was the 30 October version, so the document id cap added
+on 16 November had never gone up, and neither had the comment rewrite from
+Bhavy's pull request on 11 November. Everything protecting a profile or a
+schedule was live and had been since the move to Firebase, so nothing was
+exposed, but the rules the tests run against were not the rules doing the work.
+
+Published it and read the live copy back rather than trusting the deploy
+message. `id.size() <= 64` is there now and the two copies match.
+
+The lesson is the one in the first line. A rule change is not done when it is
+committed, and the only way to know is to look at the live copy.
+
+---
+
 ## What each file does
 
 Short notes so any of us can answer if we get asked about a file we did not
