@@ -781,7 +781,8 @@ structure that is genuinely almost full, so the closed structure came back as
 the top recommendation at midday. Exactly the card the evening change was
 written to stop printing, reintroduced by the fix for it. It is marked as not
 taking cars and filtered out of the candidate list now, the way a lot the permit
-does not admit is. It stays on the map, because it exists and may reopen. I
+does not admit is. It stays in the lot data, and on the map only when the
+ranking is unavailable, because it exists and may reopen. I
 rejected deleting the lot outright, which would be a claim about the future I
 cannot support, and rejected leaving it scored, which is the thing that was
 actively wrong.
@@ -1178,9 +1179,9 @@ write. Worth reading before a presentation.
   `PageHeader.tsx`, `SectionHeader.tsx`, `icons.tsx` are the shared pieces.
   Panel is the one to know, since every screen hands it a loading state and it
   decides between loading, an error box and the content.
-* `ConfirmDialog.tsx` the only modal, for the three things worth interrupting
-  somebody for. `ErrorBoundary.tsx` catches a render that throws so the page
-  does not go white.
+* `ConfirmDialog.tsx` the only modal, used in three places for the four
+  things worth interrupting somebody for. `ErrorBoundary.tsx` catches a
+  render that throws so the page does not go white.
 * `src/main.tsx` sixteen lines, mounts the app. `src/index.css` the whole
   theme in Tailwind's `@theme` block. There is no tailwind config file, and the
   stock palettes are switched off on purpose, so a colour we have not declared
