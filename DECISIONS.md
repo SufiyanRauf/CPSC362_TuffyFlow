@@ -132,7 +132,7 @@ ours.
 **2026-10-01: Clubs come from TitanLink, not from us**
 
 > Partly superseded later the same day. Keeping only the Active ones was the
-> wrong call; see the entry on the registration roster.
+> wrong call. See the entry on the registration roster.
 
 I replaced the eight made up clubs with real ones pulled by hand from CSUF's
 student organization directory. Names, summaries and categories are theirs,
@@ -291,7 +291,7 @@ wrong for everything else.
 
 On a Friday afternoon your next class is Monday morning, so a study spot across
 the road was scored on how far it is from Monday's lecture hall. The arithmetic
-was fine; it was answering a question nobody asked.
+was fine. It was answering a question nobody asked.
 
 Each day is looked at on its own now. The anchor is the class nearest in time
 that day, and only if it is within three hours. Spots use today, events use the
@@ -309,7 +309,7 @@ nothing about it at all.
 **2026-10-23: Sign in is Supabase, not Firebase**
 
 > Superseded the same day. The reasoning below is sound and the conclusion was
-> still reversed; see "Firebase after all". Left in, because a decisions file
+> still reversed. See "Firebase after all". Left in, because a decisions file
 > that quietly rewrites itself is worth nothing.
 
 The plan said Firebase Authentication. I changed it after reading our own
@@ -398,8 +398,8 @@ are off now and the map fits itself to the markers anyway.
 
 **2026-10-23: Proved the access rules with two accounts**
 
-> About the Postgres design, which the project no longer uses. The work stands;
-> the findings are about `db/schema.sql` now.
+> About the Postgres design, which the project no longer uses. The work stands.
+> The findings are about `db/schema.sql` now.
 
 The README claimed that row level security meant a student can only ever read
 their own profile and schedule, and nothing had tested it, because testing it
@@ -412,10 +412,10 @@ you, and a bare Postgres does not, so without the grants every query fails
 before a policy is ever consulted.
 
 Twenty two checks, all of which hold. The ones worth keeping: a fresh profile
-really does come out with no permit and no noise preference; Alex sees one
-profile and one schedule, both his; Jordan's profile is not merely unwritable,
-it is invisible, so the update reports success and changes nothing; a logged out
-visitor sees zero of everything; and the campus tables are readable and not
+really does come out with no permit and no noise preference. Alex sees one
+profile and one schedule, both his. Jordan's profile is not merely unwritable,
+it is invisible, so the update reports success and changes nothing. A logged out
+visitor sees zero of everything, and the campus tables are readable and not
 writable.
 
 The limit is worth being plain about. This proves the policies, not the sign in.
@@ -495,7 +495,7 @@ here. And Google sign in is a popup rather than a redirect, so it never touches
 the address bar.
 
 One thing is worse on the free plan. Postgres created a profile row with a
-trigger the moment the account existed; Firebase's equivalent needs a paid plan,
+trigger the moment the account existed. Firebase's equivalent needs a paid plan,
 so the app writes that document itself the first time somebody signs in.
 
 ---
@@ -688,7 +688,7 @@ the tail of the midday hump and has the campus nearly emptied by then. It was
 out by about 35 points on average. Eastside South is the part that matters: it
 is the fullest structure of the weekday afternoon, and the curve carried that
 forward and called it the fullest in the evening too, when the board had it at
-1.5%. A base that is low can be shifted; an ordering that inverts cannot.
+1.5%. A base that is low can be shifted. An ordering that inverts cannot.
 
 **Eastside South is deliberately left out of the evening, and that is the part
 worth reading.** It is the only facility that did not change at all between the
@@ -818,7 +818,7 @@ hour. Both are ordinary mid semester weekdays and they cannot both be describing
 normal operation.
 
 Two things were taken. The first is the Eastside South closure, which his sheet
-confirms from a source that is not our camera; a finding that survives two
+confirms from a source that is not our camera. A finding that survives two
 independent sources is worth more than one resting on photographs from one
 person. The second is an out of sample check, which is the most useful thing in
 the file: the curve was fitted to our readings and not to his, so his November
@@ -854,7 +854,7 @@ campus that afternoon, it closed a month later, and its thirteen hundred spaces
 of demand are in the other three now. A curve that still matched both Octobers
 and both Novembers would be describing two different campuses at once.
 
-Honest limits, three of them. Only three hours are real; the morning ramp and the
+Honest limits, three of them. Only three hours are real. The morning ramp and the
 last hours of the evening are fractions of each lot's own measured level. Friday
 and the weekend still rest on readings taken before the closure. And Monday was
 not sampled, so it inherits the other three.
@@ -1102,7 +1102,7 @@ lines.
 
 I corrected it three times the same day. The first move put it at
 `docs/readme_source.md`, which was wrong for the one thing this entry is about,
-since a grader searching for a read me would still find two files; it became
+since a grader searching for a read me would still find two files. It became
 `docs/project_notes.md`. The second correction was bigger: the read me was asked
 to be how to run the program, and what we had was an 839 line project report
 with run instructions at either end. Then the markdown source went too, because
@@ -1165,8 +1165,8 @@ write. Worth reading before a presentation.
   once and recomputed on the clock.
 * `ParkingView.tsx` every lot the permit allows, ranked, with an arrive by
   time and a directions link. `CampusMap.tsx` is loaded only here.
-  `SpotsView.tsx`, `ClubsView.tsx`, `EventsView.tsx` are the browse screens;
-  clubs is the only one that searches.
+  `SpotsView.tsx`, `ClubsView.tsx`, `EventsView.tsx` are the browse screens.
+  Clubs is the only one that searches.
 * `RecCard.tsx` the one card used for parking, spots and events. What changes
   between them is the label, the tint, the footer link and which rows are
   worth showing.
@@ -1175,7 +1175,7 @@ write. Worth reading before a presentation.
   the proof before the dialog.
 * `RightRail.tsx` with `StructureFill.tsx` and `UpcomingEvents.tsx` is the
   column beside the dashboard and parking. `Panel.tsx`, `Pill.tsx`,
-  `PageHeader.tsx`, `SectionHeader.tsx`, `icons.tsx` are the shared pieces;
+  `PageHeader.tsx`, `SectionHeader.tsx`, `icons.tsx` are the shared pieces.
   Panel is the one to know, since every screen hands it a loading state and it
   decides between loading, an error box and the content.
 * `ConfirmDialog.tsx` the only modal, for the three things worth interrupting
@@ -1226,7 +1226,7 @@ write. Worth reading before a presentation.
 
 * `db/firestore.rules` the access rules, and the whole security model. The
   config ships in the bundle, so anyone can read it out and talk to the
-  database directly; these run on Google's side and are the only thing that
+  database directly. These run on Google's side and are the only thing that
   stops them.
 * `db/seed_firestore.mjs` loads the campus, reading `campusRows.ts` and writing
   in batches. `db/delete_account.mjs` erases one student with a service account
@@ -1236,7 +1236,7 @@ write. Worth reading before a presentation.
   kept because they are where the campus data was written down with its
   sources. Nothing runs them now. `db/data_layer.md` covers the move.
 * `data/parking_samples.csv` the nine readings off the campus board. Seven of
-  them are what the occupancy curve is fitted to; the 1 October pair is
+  them are what the occupancy curve is fitted to. The 1 October pair is
   deliberately excluded, and a test holds them out.
 
 **Tests**
@@ -1274,7 +1274,7 @@ write. Worth reading before a presentation.
   `/api/recommend`, and our routes are hash routes, so nothing after the #
   reaches the server.
 * `index.html` the page Vite builds from. `.env.example` the five Firebase
-  values with no real ones in it; all five are public by design, and the rules
+  values with no real ones in it. All five are public by design, and the rules
   are what keeps the data safe. `firebase.json` points the deploy command at
   the rules file and sets the emulator port. `.gitignore` keeps
   `node_modules`, `dist`, `.venv`, `.env` and `*.local.md` off the repo, which
