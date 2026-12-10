@@ -149,11 +149,11 @@ while to notice.
 **2026-10-01: The club list comes from the registration roster**
 
 We shipped 66 clubs and that was wrong. Student Life and Leadership say there
-are over 300, and Bhavy spotted straight away that most of his were missing.
+are over 300, and Bhavy spotted right away that most of his were missing.
 
 The mistake was curating. "Active" in the directory only means the page is
 still live, not that the org is registered this year, so I filtered to Active
-and then hand picked 66 across a spread of interests. That is a judgement
+and then hand picked 66 across a spread of interests. That is a judgment
 nobody asked us to make and it quietly cut four fifths of the campus.
 
 Student Life and Leadership publish the list that does answer it: 320 orgs, all
@@ -381,7 +381,7 @@ returning nothing beats returning a confident number built on nothing.
 Leaflet's default marker is a PNG it fetches by a relative path, which a
 bundler moves, so the usual fix is importing the image files and rebuilding the
 icon by hand. We draw circles instead. They are SVG, there is no file to go
-missing in a build, and the colour can carry which marker is the recommendation
+missing in a build, and the color can carry which marker is the recommendation
 and which is your class.
 
 Leaflet is only wanted by the parking screen, so it is fetched when somebody
@@ -803,7 +803,7 @@ starts matching it.
 
 Phillip collected thirteen readings covering September to November, several at
 hours this project has never measured. Most of it is not in the seed, and the
-reason is a judgement rather than a rule.
+reason is a judgment rather than a rule.
 
 Twelve of the thirteen are recovered from indexed captures of the parking counts
 page. The project is not allowed to scrape, and while there is a real difference
@@ -1048,7 +1048,7 @@ rows when a refetch fails and puts no error up, so a scorer that goes down at a
 class boundary left a spinner with nothing behind it for as long as the tab
 stayed open. The other was the focus on removing a class, which took three
 tries: a prop saying which dialogs restore focus was wrong, because the same
-dialog wants the handback when it is cancelled and not when it is confirmed, and
+dialog wants the handback when it is canceled and not when it is confirmed, and
 a flag for which way it was left was wrong too.
 
 The seed had one guard missing. A club is matched to an event by name, and a
@@ -1184,8 +1184,8 @@ write. Worth reading before a presentation.
   render that throws so the page does not go white.
 * `src/main.tsx` sixteen lines, mounts the app. `src/index.css` the whole
   theme in Tailwind's `@theme` block. There is no tailwind config file, and the
-  stock palettes are switched off on purpose, so a colour we have not declared
-  emits no CSS rather than quietly rendering grey.
+  stock palettes are switched off on purpose, so a color we have not declared
+  emits no CSS rather than quietly rendering gray.
 
 **Data and logic**
 
