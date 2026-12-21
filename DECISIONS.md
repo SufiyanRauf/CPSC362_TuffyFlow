@@ -1256,7 +1256,7 @@ write. Worth reading before a presentation.
 
 **Everything else**
 
-* `README.txt` the read me, and the only read me: how to open the app, make an
+* `README.md` the read me, and the only read me: how to open the app, make an
   account, what to fill in first, what each screen does, and how to run it
   locally. Nothing else, on purpose.
 * `docs/project_notes.md` everything the read me used to carry and no longer

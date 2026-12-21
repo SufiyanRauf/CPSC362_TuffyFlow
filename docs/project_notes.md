@@ -30,18 +30,18 @@ which of those choices we later reversed and for what reason. It also has a
 file by file inventory of the codebase. [db/data_layer.md](../db/data_layer.md) covers the
 data layer and the move from Postgres to Firestore.
 
-`README.txt` in the root is the read me that gets handed in, and it is only the
+`README.md` in the root is the read me that gets handed in, and it is only the
 how-to-run instructions, because that is all the read me was asked to be. This
 file is everything else: what the app does, how it is built, and where every
 number in it came from. It is not handed in and nothing generates from it.
 
-`README.txt` is the only read me in the project, and it is plain text, which
-is how it was asked for. Nothing else is named readme anything, so a search of
+`README.md` is the only read me in the project. It is markdown so that GitHub
+formats it on the front page of the repository. Nothing else is named readme anything, so a search of
 the project turns up the one file.
 
 Early UI prototype, from before the app was built: https://genre-fetch-60235643.figma.site/
 
-**If you are grading this and want the short route:** `README.txt` in the root
+**If you are grading this and want the short route:** `README.md` in the root
 to open the app and use it, [Architecture](#architecture) for how this is put
 together,
 [Setting it up](#setting-it-up) for the local commands and the test commands,
